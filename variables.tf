@@ -64,6 +64,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_insights : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights : (
         contains(["web", "other", "java", "MobileCenter", "phone", "store", "ios", "Node.JS"], v.application_type)
       )
     ])
@@ -101,6 +109,6 @@ EOT
     ])
     error_message = "must be at least 0"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
