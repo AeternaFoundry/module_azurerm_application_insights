@@ -83,10 +83,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.application_insights : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights : (
         contains(["web", "other", "java", "MobileCenter", "phone", "store", "ios", "Node.JS"], v.application_type)
       )
     ])
-    error_message = "must be one of: web, other, java, MobileCenter, phone, store, ios, Node.JS"
+    error_message = "must be one of: \"web\", \"other\", \"java\", \"MobileCenter\", \"phone\", \"store\", \"ios\", \"Node.JS\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.application_insights : (
+        v.workspace_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.workspace_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -120,6 +136,6 @@ EOT
     ])
     error_message = "must be at least 0"
   }
-  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
